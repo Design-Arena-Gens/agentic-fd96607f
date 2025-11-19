@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Video Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: #1a1a1a;
+            padding: 12px 20px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #6c63ff;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a52d5;
+        }
+
+        .btn-secondary {
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #3a3a3a;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #1a1a1a;
+            border-right: 1px solid #2a2a2a;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tool-btn {
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            color: #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tool-btn:hover {
+            background: #3a3a3a;
+            border-color: #6c63ff;
+        }
+
+        .tool-btn.active {
+            background: #6c63ff;
+            border-color: #6c63ff;
+        }
+
+        .slider-group {
+            margin-bottom: 15px;
+        }
+
+        .slider-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #999;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: #2a2a2a;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #6c63ff;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #6c63ff;
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            display: inline-block;
+            float: right;
+            color: #6c63ff;
+            font-weight: bold;
+        }
+
+        /* Center Area */
+        .center-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Preview Area */
+        .preview-area {
+            flex: 1;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        .upload-zone {
+            border: 2px dashed #3a3a3a;
+            border-radius: 12px;
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-zone:hover {
+            border-color: #6c63ff;
+            background: #1a1a1a;
+        }
+
+        .upload-zone.drag-over {
+            border-color: #6c63ff;
+            background: #1a1a2a;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .video-container.active {
+            display: block;
+        }
+
+        #videoPreview {
+            max-width: 100%;
+            max-height: calc(100vh - 350px);
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        /* Video Controls */
+        .video-controls {
+            background: #1a1a1a;
+            padding: 15px 20px;
+            border-top: 1px solid #2a2a2a;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #6c63ff;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .play-btn:hover {
+            background: #5a52d5;
+            transform: scale(1.05);
+        }
+
+        .time-display {
+            font-size: 13px;
+            color: #999;
+            min-width: 100px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #2a2a2a;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6c63ff;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* Timeline */
+        .timeline-area {
+            height: 200px;
+            background: #1a1a1a;
+            border-top: 1px solid #2a2a2a;
+            padding: 15px;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .timeline-header h3 {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .timeline-tracks {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .track {
+            background: #2a2a2a;
+            border-radius: 6px;
+            padding: 8px;
+            min-height: 50px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .track-label {
+            font-size: 12px;
+            color: #999;
+            min-width: 80px;
+        }
+
+        .track-content {
+            flex: 1;
+            height: 34px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clip {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(135deg, #6c63ff, #5a52d5);
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 11px;
+            cursor: move;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(108, 99, 255, 0.3);
+        }
+
+        .clip.text-clip {
+            background: linear-gradient(135deg, #ff6b6b, #d55252);
+        }
+
+        .clip.audio-clip {
+            background: linear-gradient(135deg, #4ecdc4, #44a599);
+        }
+
+        .clip.image-clip {
+            background: linear-gradient(135deg, #ffa502, #d58802);
+        }
+
+        .playhead {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 100%;
+            background: #ff4757;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            color: #e0e0e0;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .color-input {
+            height: 40px !important;
+            cursor: pointer;
+        }
+
+        /* Loading */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #2a2a2a;
+            border-top-color: #6c63ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #e0e0e0;
+            font-size: 16px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Properties Panel */
+        .properties-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-size: 13px;
+        }
+
+        /* Layers Panel */
+        .layers-list {
+            margin-top: 10px;
+        }
+
+        .layer-item {
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .layer-item:hover {
+            background: #3a3a3a;
+        }
+
+        .layer-item.active {
+            border: 1px solid #6c63ff;
+        }
+
+        .layer-name {
+            font-size: 13px;
+        }
+
+        .layer-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .layer-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .layer-btn:hover {
+            color: #6c63ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🎬 Pro Video Editor</div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="undoBtn" disabled>↶ Undo</button>
+                <button class="btn btn-secondary" id="redoBtn" disabled>↷ Redo</button>
+                <button class="btn btn-primary" id="exportBtn" disabled>⬇ Export Video</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Tools</h3>
+                    <button class="tool-btn" id="splitBtn" disabled>✂️ Split</button>
+                    <button class="tool-btn" id="trimBtn" disabled>📏 Trim</button>
+                    <button class="tool-btn" id="addTextBtn" disabled>📝 Add Text</button>
+                    <button class="tool-btn" id="addImageBtn" disabled>🖼️ Add Image</button>
+                    <button class="tool-btn" id="addAudioBtn" disabled>🎵 Add Audio</button>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Speed</h3>
+                    <div class="slider-group">
+                        <label>Playback Speed <span class="value-display" id="speedValue">1.0x</span></label>
+                        <input type="range" id="speedSlider" min="0.25" max="4" step="0.25" value="1" disabled>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Filters</h3>
+                    <div class="slider-group">
+                        <label>Brightness <span class="value-display" id="brightnessValue">100%</span></label>
+                        <input type="range" id="brightnessSlider" min="0" max="200" value="100" disabled>
+                    </div>
+                    <div class="slider-group">
+                        <label>Contrast <span class="value-display" id="contrastValue">100%</span></label>
+                        <input type="range" id="contrastSlider" min="0" max="200" value="100" disabled>
+                    </div>
+                    <div class="slider-group">
+                        <label>Saturation <span class="value-display" id="saturationValue">100%</span></label>
+                        <input type="range" id="saturationSlider" min="0" max="200" value="100" disabled>
+                    </div>
+                    <div class="slider-group">
+                        <label>Grayscale <span class="value-display" id="grayscaleValue">0%</span></label>
+                        <input type="range" id="grayscaleSlider" min="0" max="100" value="0" disabled>
+                    </div>
+                    <div class="slider-group">
+                        <label>Blur <span class="value-display" id="blurValue">0px</span></label>
+                        <input type="range" id="blurSlider" min="0" max="20" value="0" disabled>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Layers</h3>
+                    <div class="layers-list" id="layersList"></div>
+                </div>
+            </div>
+
+            <!-- Center Area -->
+            <div class="center-area">
+                <!-- Preview Area -->
+                <div class="preview-area">
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">📁</div>
+                        <h2>Drop video here or click to upload</h2>
+                        <p style="margin-top: 10px; color: #666;">Supports MP4, WebM, MOV</p>
+                    </div>
+                    <div class="video-container" id="videoContainer">
+                        <video id="videoPreview" controls></video>
+                        <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Video Controls -->
+                <div class="video-controls">
+                    <button class="play-btn" id="playPauseBtn">▶</button>
+                    <div class="time-display" id="timeDisplay">00:00 / 00:00</div>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="timeline-area">
+                    <div class="timeline-header">
+                        <h3>Timeline</h3>
+                    </div>
+                    <div class="timeline-tracks">
+                        <div class="track">
+                            <div class="track-label">Video</div>
+                            <div class="track-content" id="videoTrack">
+                                <div class="playhead" id="playhead"></div>
+                            </div>
+                        </div>
+                        <div class="track">
+                            <div class="track-label">Audio</div>
+                            <div class="track-content" id="audioTrack"></div>
+                        </div>
+                        <div class="track">
+                            <div class="track-label">Text</div>
+                            <div class="track-content" id="textTrack"></div>
+                        </div>
+                        <div class="track">
+                            <div class="track-label">Images</div>
+                            <div class="track-content" id="imageTrack"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="textModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Text Overlay</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Text</label>
+                    <textarea id="textInput" placeholder="Enter your text..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Font Size</label>
+                    <input type="number" id="fontSizeInput" value="32" min="10" max="200">
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <input type="color" id="textColorInput" value="#ffffff" class="color-input">
+                </div>
+                <div class="form-group">
+                    <label>Position X</label>
+                    <input type="number" id="textXInput" value="50" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Position Y</label>
+                    <input type="number" id="textYInput" value="50" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Start Time (seconds)</label>
+                    <input type="number" id="textStartInput" value="0" min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Duration (seconds)</label>
+                    <input type="number" id="textDurationInput" value="5" min="0.1" step="0.1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTextBtn">Cancel</button>
+                <button class="btn btn-primary" id="confirmTextBtn">Add Text</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="trimModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Trim Video</h2>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Start Time (seconds)</label>
+                    <input type="number" id="trimStartInput" value="0" min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>End Time (seconds)</label>
+                    <input type="number" id="trimEndInput" value="0" min="0" step="0.1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTrimBtn">Cancel</button>
+                <button class="btn btn-primary" id="confirmTrimBtn">Trim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loadingText">Processing...</div>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="videoInput" accept="video/*">
+    <input type="file" id="imageInput" accept="image/*">
+    <input type="file" id="audioInput" accept="audio/*">
+
+    <script>
+        // State Management
+        const state = {
+            video: null,
+            videoBlob: null,
+            duration: 0,
+            currentTime: 0,
+            isPlaying: false,
+            filters: {
+                brightness: 100,
+                contrast: 100,
+                saturation: 100,
+                grayscale: 0,
+                blur: 0
+            },
+            speed: 1.0,
+            layers: [],
+            history: [],
+            historyIndex: -1,
+            clips: {
+                video: null,
+                audio: [],
+                text: [],
+                images: []
+            },
+            trimStart: 0,
+            trimEnd: 0
+        };
+
+        // DOM Elements
+        const uploadZone = document.getElementById('uploadZone');
+        const videoInput = document.getElementById('videoInput');
+        const imageInput = document.getElementById('imageInput');
+        const audioInput = document.getElementById('audioInput');
+        const videoContainer = document.getElementById('videoContainer');
+        const videoPreview = document.getElementById('videoPreview');
+        const overlayCanvas = document.getElementById('overlayCanvas');
+        const ctx = overlayCanvas.getContext('2d');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const playhead = document.getElementById('playhead');
+        const loading = document.getElementById('loading');
+        const loadingText = document.getElementById('loadingText');
+
+        // Sidebar controls
+        const splitBtn = document.getElementById('splitBtn');
+        const trimBtn = document.getElementById('trimBtn');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const addImageBtn = document.getElementById('addImageBtn');
+        const addAudioBtn = document.getElementById('addAudioBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const brightnessSlider = document.getElementById('brightnessSlider');
+        const contrastSlider = document.getElementById('contrastSlider');
+        const saturationSlider = document.getElementById('saturationSlider');
+        const grayscaleSlider = document.getElementById('grayscaleSlider');
+        const blurSlider = document.getElementById('blurSlider');
+        const exportBtn = document.getElementById('exportBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const redoBtn = document.getElementById('redoBtn');
+
+        // Modals
+        const textModal = document.getElementById('textModal');
+        const trimModal = document.getElementById('trimModal');
+        const layersList = document.getElementById('layersList');
+
+        // Upload Zone
+        uploadZone.addEventListener('click', () => videoInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('video/')) {
+                loadVideo(file);
+            }
+        });
+
+        videoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                loadVideo(file);
+            }
+        });
+
+        // Load Video
+        function loadVideo(file) {
+            showLoading('Loading video...');
+            const url = URL.createObjectURL(file);
+            state.videoBlob = file;
+            videoPreview.src = url;
+
+            videoPreview.onloadedmetadata = () => {
+                state.duration = videoPreview.duration;
+                state.trimEnd = state.duration;
+                uploadZone.style.display = 'none';
+                videoContainer.classList.add('active');
+                enableControls();
+                setupCanvas();
+                updateTimeline();
+                saveState();
+                hideLoading();
+            };
+        }
+
+        function setupCanvas() {
+            overlayCanvas.width = videoPreview.videoWidth;
+            overlayCanvas.height = videoPreview.videoHeight;
+            overlayCanvas.style.width = videoPreview.offsetWidth + 'px';
+            overlayCanvas.style.height = videoPreview.offsetHeight + 'px';
+        }
+
+        function enableControls() {
+            splitBtn.disabled = false;
+            trimBtn.disabled = false;
+            addTextBtn.disabled = false;
+            addImageBtn.disabled = false;
+            addAudioBtn.disabled = false;
+            speedSlider.disabled = false;
+            brightnessSlider.disabled = false;
+            contrastSlider.disabled = false;
+            saturationSlider.disabled = false;
+            grayscaleSlider.disabled = false;
+            blurSlider.disabled = false;
+            exportBtn.disabled = false;
+        }
+
+        // Play/Pause
+        playPauseBtn.addEventListener('click', () => {
+            if (videoPreview.paused) {
+                videoPreview.play();
+                playPauseBtn.textContent = '⏸';
+                state.isPlaying = true;
+            } else {
+                videoPreview.pause();
+                playPauseBtn.textContent = '▶';
+                state.isPlaying = false;
+            }
+        });
+
+        // Time Update
+        videoPreview.addEventListener('timeupdate', () => {
+            state.currentTime = videoPreview.currentTime;
+            updateTimeDisplay();
+            updateProgressBar();
+            updatePlayhead();
+            renderOverlays();
+        });
+
+        function updateTimeDisplay() {
+            const current = formatTime(state.currentTime);
+            const total = formatTime(state.duration);
+            timeDisplay.textContent = `${current} / ${total}`;
+        }
+
+        function updateProgressBar() {
+            const percent = (state.currentTime / state.duration) * 100;
+            progressFill.style.width = percent + '%';
+        }
+
+        function updatePlayhead() {
+            const percent = (state.currentTime / state.duration) * 100;
+            playhead.style.left = percent + '%';
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Progress Bar Click
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            videoPreview.currentTime = percent * state.duration;
+        });
+
+        // Speed Control
+        speedSlider.addEventListener('input', (e) => {
+            state.speed = parseFloat(e.target.value);
+            videoPreview.playbackRate = state.speed;
+            document.getElementById('speedValue').textContent = state.speed + 'x';
+            saveState();
+        });
+
+        // Filters
+        brightnessSlider.addEventListener('input', (e) => {
+            state.filters.brightness = e.target.value;
+            document.getElementById('brightnessValue').textContent = e.target.value + '%';
+            applyFilters();
+        });
+
+        contrastSlider.addEventListener('input', (e) => {
+            state.filters.contrast = e.target.value;
+            document.getElementById('contrastValue').textContent = e.target.value + '%';
+            applyFilters();
+        });
+
+        saturationSlider.addEventListener('input', (e) => {
+            state.filters.saturation = e.target.value;
+            document.getElementById('saturationValue').textContent = e.target.value + '%';
+            applyFilters();
+        });
+
+        grayscaleSlider.addEventListener('input', (e) => {
+            state.filters.grayscale = e.target.value;
+            document.getElementById('grayscaleValue').textContent = e.target.value + '%';
+            applyFilters();
+        });
+
+        blurSlider.addEventListener('input', (e) => {
+            state.filters.blur = e.target.value;
+            document.getElementById('blurValue').textContent = e.target.value + 'px';
+            applyFilters();
+        });
+
+        function applyFilters() {
+            const filters = [];
+            filters.push(`brightness(${state.filters.brightness}%)`);
+            filters.push(`contrast(${state.filters.contrast}%)`);
+            filters.push(`saturate(${state.filters.saturation}%)`);
+            filters.push(`grayscale(${state.filters.grayscale}%)`);
+            filters.push(`blur(${state.filters.blur}px)`);
+            videoPreview.style.filter = filters.join(' ');
+            saveState();
+        }
+
+        // Add Text
+        addTextBtn.addEventListener('click', () => {
+            document.getElementById('textStartInput').value = state.currentTime.toFixed(1);
+            textModal.classList.add('active');
+        });
+
+        document.getElementById('cancelTextBtn').addEventListener('click', () => {
+            textModal.classList.remove('active');
+        });
+
+        document.getElementById('confirmTextBtn').addEventListener('click', () => {
+            const textObj = {
+                id: Date.now(),
+                type: 'text',
+                text: document.getElementById('textInput').value,
+                fontSize: parseInt(document.getElementById('fontSizeInput').value),
+                color: document.getElementById('textColorInput').value,
+                x: parseInt(document.getElementById('textXInput').value),
+                y: parseInt(document.getElementById('textYInput').value),
+                startTime: parseFloat(document.getElementById('textStartInput').value),
+                duration: parseFloat(document.getElementById('textDurationInput').value)
+            };
+            state.clips.text.push(textObj);
+            state.layers.push({ ...textObj, name: 'Text: ' + textObj.text.substring(0, 20) });
+            textModal.classList.remove('active');
+            updateTimeline();
+            updateLayers();
+            saveState();
+        });
+
+        // Add Image
+        addImageBtn.addEventListener('click', () => imageInput.click());
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const imageObj = {
+                            id: Date.now(),
+                            type: 'image',
+                            src: event.target.result,
+                            startTime: state.currentTime,
+                            duration: 5,
+                            x: 10,
+                            y: 10,
+                            width: 200,
+                            height: 200
+                        };
+                        state.clips.images.push(imageObj);
+                        state.layers.push({ ...imageObj, name: 'Image ' + state.clips.images.length });
+                        updateTimeline();
+                        updateLayers();
+                        saveState();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Add Audio
+        addAudioBtn.addEventListener('click', () => audioInput.click());
+
+        audioInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                const audioObj = {
+                    id: Date.now(),
+                    type: 'audio',
+                    src: url,
+                    startTime: 0,
+                    volume: 1.0
+                };
+                state.clips.audio.push(audioObj);
+                state.layers.push({ ...audioObj, name: 'Audio ' + state.clips.audio.length });
+                updateTimeline();
+                updateLayers();
+                saveState();
+            }
+        });
+
+        // Trim
+        trimBtn.addEventListener('click', () => {
+            document.getElementById('trimStartInput').value = 0;
+            document.getElementById('trimEndInput').value = state.duration.toFixed(1);
+            trimModal.classList.add('active');
+        });
+
+        document.getElementById('cancelTrimBtn').addEventListener('click', () => {
+            trimModal.classList.remove('active');
+        });
+
+        document.getElementById('confirmTrimBtn').addEventListener('click', () => {
+            state.trimStart = parseFloat(document.getElementById('trimStartInput').value);
+            state.trimEnd = parseFloat(document.getElementById('trimEndInput').value);
+            videoPreview.currentTime = state.trimStart;
+            trimModal.classList.remove('active');
+            saveState();
+        });
+
+        // Split (at current time)
+        splitBtn.addEventListener('click', () => {
+            const splitTime = state.currentTime;
+            alert(`Video will be split at ${formatTime(splitTime)}`);
+            // In real implementation, this would create two separate clips
+            saveState();
+        });
+
+        // Render Overlays
+        function renderOverlays() {
+            ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+            const currentTime = state.currentTime;
+
+            // Render text overlays
+            state.clips.text.forEach(textObj => {
+                if (currentTime >= textObj.startTime && currentTime <= textObj.startTime + textObj.duration) {
+                    ctx.font = `${textObj.fontSize}px Arial`;
+                    ctx.fillStyle = textObj.color;
+                    const x = (overlayCanvas.width * textObj.x) / 100;
+                    const y = (overlayCanvas.height * textObj.y) / 100;
+                    ctx.fillText(textObj.text, x, y);
+                }
+            });
+
+            // Render image overlays
+            state.clips.images.forEach(imageObj => {
+                if (currentTime >= imageObj.startTime && currentTime <= imageObj.startTime + imageObj.duration) {
+                    const img = new Image();
+                    img.src = imageObj.src;
+                    const x = (overlayCanvas.width * imageObj.x) / 100;
+                    const y = (overlayCanvas.height * imageObj.y) / 100;
+                    ctx.drawImage(img, x, y, imageObj.width, imageObj.height);
+                }
+            });
+        }
+
+        // Update Timeline
+        function updateTimeline() {
+            const videoTrack = document.getElementById('videoTrack');
+            const audioTrack = document.getElementById('audioTrack');
+            const textTrack = document.getElementById('textTrack');
+            const imageTrack = document.getElementById('imageTrack');
+
+            // Clear tracks (except playhead)
+            videoTrack.querySelectorAll('.clip').forEach(el => el.remove());
+            audioTrack.innerHTML = '';
+            textTrack.innerHTML = '';
+            imageTrack.innerHTML = '';
+
+            // Add video clip
+            if (state.duration > 0) {
+                const clip = document.createElement('div');
+                clip.className = 'clip';
+                clip.style.left = '0%';
+                clip.style.width = '100%';
+                clip.textContent = 'Main Video';
+                videoTrack.appendChild(clip);
+            }
+
+            // Add audio clips
+            state.clips.audio.forEach(audio => {
+                const clip = document.createElement('div');
+                clip.className = 'clip audio-clip';
+                const left = (audio.startTime / state.duration) * 100;
+                clip.style.left = left + '%';
+                clip.style.width = '20%';
+                clip.textContent = 'Audio';
+                audioTrack.appendChild(clip);
+            });
+
+            // Add text clips
+            state.clips.text.forEach(text => {
+                const clip = document.createElement('div');
+                clip.className = 'clip text-clip';
+                const left = (text.startTime / state.duration) * 100;
+                const width = (text.duration / state.duration) * 100;
+                clip.style.left = left + '%';
+                clip.style.width = width + '%';
+                clip.textContent = text.text.substring(0, 15);
+                textTrack.appendChild(clip);
+            });
+
+            // Add image clips
+            state.clips.images.forEach(image => {
+                const clip = document.createElement('div');
+                clip.className = 'clip image-clip';
+                const left = (image.startTime / state.duration) * 100;
+                const width = (image.duration / state.duration) * 100;
+                clip.style.left = left + '%';
+                clip.style.width = width + '%';
+                clip.textContent = 'Image';
+                imageTrack.appendChild(clip);
+            });
+        }
+
+        // Update Layers
+        function updateLayers() {
+            layersList.innerHTML = '';
+            state.layers.forEach((layer, index) => {
+                const item = document.createElement('div');
+                item.className = 'layer-item';
+                item.innerHTML = `
+                    <span class="layer-name">${layer.name}</span>
+                    <div class="layer-actions">
+                        <button class="layer-btn" onclick="deleteLayer(${index})">🗑️</button>
+                    </div>
+                `;
+                layersList.appendChild(item);
+            });
+        }
+
+        function deleteLayer(index) {
+            const layer = state.layers[index];
+            if (layer.type === 'text') {
+                state.clips.text = state.clips.text.filter(t => t.id !== layer.id);
+            } else if (layer.type === 'image') {
+                state.clips.images = state.clips.images.filter(i => i.id !== layer.id);
+            } else if (layer.type === 'audio') {
+                state.clips.audio = state.clips.audio.filter(a => a.id !== layer.id);
+            }
+            state.layers.splice(index, 1);
+            updateTimeline();
+            updateLayers();
+            saveState();
+        }
+
+        // History Management
+        function saveState() {
+            const snapshot = JSON.stringify({
+                filters: state.filters,
+                speed: state.speed,
+                clips: state.clips,
+                trimStart: state.trimStart,
+                trimEnd: state.trimEnd
+            });
+
+            state.history = state.history.slice(0, state.historyIndex + 1);
+            state.history.push(snapshot);
+            state.historyIndex++;
+
+            undoBtn.disabled = state.historyIndex <= 0;
+            redoBtn.disabled = state.historyIndex >= state.history.length - 1;
+        }
+
+        undoBtn.addEventListener('click', () => {
+            if (state.historyIndex > 0) {
+                state.historyIndex--;
+                restoreState();
+            }
+        });
+
+        redoBtn.addEventListener('click', () => {
+            if (state.historyIndex < state.history.length - 1) {
+                state.historyIndex++;
+                restoreState();
+            }
+        });
+
+        function restoreState() {
+            const snapshot = JSON.parse(state.history[state.historyIndex]);
+            state.filters = snapshot.filters;
+            state.speed = snapshot.speed;
+            state.clips = snapshot.clips;
+            state.trimStart = snapshot.trimStart;
+            state.trimEnd = snapshot.trimEnd;
+
+            // Update UI
+            brightnessSlider.value = state.filters.brightness;
+            contrastSlider.value = state.filters.contrast;
+            saturationSlider.value = state.filters.saturation;
+            grayscaleSlider.value = state.filters.grayscale;
+            blurSlider.value = state.filters.blur;
+            speedSlider.value = state.speed;
+
+            applyFilters();
+            videoPreview.playbackRate = state.speed;
+            updateTimeline();
+            updateLayers();
+
+            undoBtn.disabled = state.historyIndex <= 0;
+            redoBtn.disabled = state.historyIndex >= state.history.length - 1;
+        }
+
+        // Export Video
+        exportBtn.addEventListener('click', async () => {
+            showLoading('Exporting video... This may take a while');
+
+            try {
+                // Create canvas for rendering
+                const canvas = document.createElement('canvas');
+                canvas.width = videoPreview.videoWidth;
+                canvas.height = videoPreview.videoHeight;
+                const ctx = canvas.getContext('2d');
+
+                // Setup MediaRecorder
+                const stream = canvas.captureStream(30);
+
+                // Add audio from video
+                if (videoPreview.captureStream) {
+                    const audioStream = videoPreview.captureStream();
+                    const audioTracks = audioStream.getAudioTracks();
+                    audioTracks.forEach(track => stream.addTrack(track));
+                }
+
+                const mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: 'video/webm;codecs=vp9',
+                    videoBitsPerSecond: 5000000
+                });
+
+                const chunks = [];
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) {
+                        chunks.push(e.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'edited-video-' + Date.now() + '.webm';
+                    a.click();
+                    hideLoading();
+                };
+
+                // Start recording
+                mediaRecorder.start();
+
+                // Reset video and play through
+                videoPreview.currentTime = state.trimStart;
+
+                const renderFrame = () => {
+                    if (videoPreview.currentTime >= state.trimEnd || videoPreview.ended) {
+                        mediaRecorder.stop();
+                        videoPreview.pause();
+                        return;
+                    }
+
+                    // Draw video frame with filters
+                    ctx.filter = videoPreview.style.filter;
+                    ctx.drawImage(videoPreview, 0, 0, canvas.width, canvas.height);
+                    ctx.filter = 'none';
+
+                    // Draw overlays
+                    const currentTime = videoPreview.currentTime;
+
+                    // Text overlays
+                    state.clips.text.forEach(textObj => {
+                        if (currentTime >= textObj.startTime && currentTime <= textObj.startTime + textObj.duration) {
+                            ctx.font = `${textObj.fontSize}px Arial`;
+                            ctx.fillStyle = textObj.color;
+                            const x = (canvas.width * textObj.x) / 100;
+                            const y = (canvas.height * textObj.y) / 100;
+                            ctx.fillText(textObj.text, x, y);
+                        }
+                    });
+
+                    // Image overlays
+                    state.clips.images.forEach(imageObj => {
+                        if (currentTime >= imageObj.startTime && currentTime <= imageObj.startTime + imageObj.duration) {
+                            const img = new Image();
+                            img.src = imageObj.src;
+                            const x = (canvas.width * imageObj.x) / 100;
+                            const y = (canvas.height * imageObj.y) / 100;
+                            ctx.drawImage(img, x, y, imageObj.width, imageObj.height);
+                        }
+                    });
+
+                    requestAnimationFrame(renderFrame);
+                };
+
+                videoPreview.play();
+                renderFrame();
+
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Export failed: ' + error.message);
+                hideLoading();
+            }
+        });
+
+        // Loading helpers
+        function showLoading(message) {
+            loadingText.textContent = message;
+            loading.classList.add('active');
+        }
+
+        function hideLoading() {
+            loading.classList.remove('active');
+        }
+
+        // Initialize
+        window.addEventListener('resize', () => {
+            if (videoPreview.videoWidth > 0) {
+                setupCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
